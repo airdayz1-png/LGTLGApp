@@ -211,6 +211,18 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
 .dash-rank-pos{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#20374c;color:#f3c86b;font-weight:700}
 .dash-rank-info{display:flex;flex-direction:column;gap:2px;min-width:0}
 .dash-rank-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plan-badge{display:inline-flex;align-items:center;padding:4px 10px;border:1px solid #38516a;border-radius:999px;background:#101e30;color:#c9d6e0;font:600 12px/1.2 "DM Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.plan-badge.is-pro{border-color:#f3c86b;color:#f3c86b;background:#1f2414}
+.plan-badge:focus-visible{outline:2px solid #f3c86b;outline-offset:2px}
+.plan-switch{display:inline-flex;border:1px solid #38516a;border-radius:10px;overflow:hidden;margin-top:10px}
+.plan-switch button{padding:8px 16px;background:#0b1827;color:#c9d6e0;border:0;cursor:pointer;font-weight:600}
+.plan-switch button[aria-pressed="true"]{background:#f3c86b;color:#14202c}
+.plan-locked{filter:blur(3px);opacity:.55;pointer-events:none;user-select:none}
+.upgrade-hint{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border:1px dashed #8d713b;border-radius:12px;color:#c9d6e0;font-size:14px}
+.upgrade-list{margin:14px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:#c9d6e0}
+body.is-pro #banners-section,body.is-pro #banners-minimized{display:none!important}
+.owner-vip{box-shadow:0 0 0 1px #f3c86b,0 0 24px rgba(243,200,107,.25)}
+.folder-btn.is-locked-btn{opacity:.75}
 </style>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
@@ -225,7 +237,7 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
     <div class="max-w-7xl mx-auto px-4 sm:px-7">
      <div class="site-header-top flex flex-wrap items-center justify-between gap-3 py-5">
       <div class="flex items-center gap-2">
-       <button id="home-logo" type="button" class="display text-2xl font-bold gold" aria-label="Ir al inicio" style="color:#f3c86b; text-align:center; direction:ltr; font-size:18px; line-height:1.333"><canva-richtext style="display:contents"><span style="font-weight:700;font-kerning:normal">✦ LGolden</span></canva-richtext></button> <button type="button" id="tg-badge" class="tg-badge" hidden aria-label="Abrir Mi Cuenta" title="Abrir Mi Cuenta"></button>
+       <button id="home-logo" type="button" class="display text-2xl font-bold gold" aria-label="Ir al inicio" style="color:#f3c86b; text-align:center; direction:ltr; font-size:18px; line-height:1.333"><canva-richtext style="display:contents"><span style="font-weight:700;font-kerning:normal">✦ LGolden</span></canva-richtext></button> <button type="button" id="tg-badge" class="tg-badge" hidden aria-label="Abrir Mi Cuenta" title="Abrir Mi Cuenta"></button><button type="button" id="plan-badge" class="plan-badge" aria-label="Ver mi plan" title="Ver mi plan"></button>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-sm">
        <span id="last-update" class="chip" role="button" tabindex="0" aria-live="polite" aria-expanded="false" aria-label="Ver última actualización" title="Ver última actualización">↻</span><button data-template-id="section-settings-toggle" id="section-settings-toggle" type="button" class="canva-button secondary-button rounded-lg h-[38px] w-[38px] inline-flex items-center justify-center" aria-label="Abrir configuración y personalización" aria-controls="section-organizer" aria-expanded="false" title="Configuración y personalización" style="color:#f4f7faff;background:#20374cff"><i data-lucide="settings" aria-hidden="true" style="width:16px;height:16px"></i></button><button data-template-id="app-share-button" id="app-share-button" type="button" class="canva-button secondary-button rounded-lg px-3 py-2 h-[38px] w-[38px] inline-flex items-center justify-center" aria-label="Compartir Lista Golden" title="Compartir Lista Golden" style="color:#f4f7faff"><i data-lucide="share-2" aria-hidden="true" style="width:16px;height:16px"></i></button><button data-template-id="nav-store" id="nav-store" aria-label="Abrir tienda" title="Tienda" type="button" class="canva-button secondary-button rounded-lg px-3 py-2 h-[38px] inline-flex items-center" style="color:#f4f7faff;background:#20374cff">🛍️</button><button id="cart-icon-btn" type="button" class="secondary-button rounded-lg px-3 py-2 relative" aria-label="Abrir carrito" hidden>🛒 <span id="cart-badge" class="gold font-bold">0</span></button>
@@ -1281,6 +1293,7 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
     const nodes=[chip("all","Todos",favorites.size),chip("none","Sin carpeta",unassignedCount()),...folders.map(f=>chip(f.id,(f.icon?f.icon+" ":"")+f.name,folderCount(f)))];
     nodes.push(makeButton("folder-btn gold","+ Nueva carpeta",{"data-folder-action":"new"}));
     if(active){nodes.push(makeButton("folder-btn","Renombrar",{"data-folder-action":"rename"}));nodes.push(makeButton("folder-btn"+(folderDeleteArmed?" danger":""),folderDeleteArmed?"Confirmar eliminar":"Eliminar carpeta",{"data-folder-action":"delete"}))}
+    if(active)nodes.push(makeButton("folder-btn"+(isPro()?"":" is-locked-btn"),isPro()?"Copiar lista":"Copiar lista · Pro",{"data-folder-action":"share"}));
     $("folder-chips").replaceChildren(...nodes);
   }
   function renderFolderForm(){
@@ -1292,12 +1305,12 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
     const cancel=makeButton("folder-btn","Cancelar");cancel.addEventListener("click",()=>{folderFormState=null;renderFolderForm()});
     const err=document.createElement("p");err.className="folder-error";err.setAttribute("role","status");
     form.append(input,save,cancel);wrap.append(form,err);
-    form.addEventListener("submit",e=>{e.preventDefault();const name=input.value.trim();if(!name){err.textContent="Escribe un nombre para la carpeta.";return}const editingId=folderFormState.mode==="rename"?folderFormState.id:null;if(folderNameTaken(name,editingId)){err.textContent="Ya tienes una carpeta con ese nombre.";return}if(editingId){const f=folders.find(x=>x.id===editingId);if(f)f.name=name.slice(0,40);saveFolders()}else{const f={id:"f-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:name.slice(0,40),icon:"",channelIds:[]};folders.push(f);currentFolder=f.id;saveFolders()}folderFormState=null;folderDeleteArmed=false;currentFavoritePage=1;renderFolderForm();renderAll()});
+    form.addEventListener("submit",e=>{e.preventDefault();const name=input.value.trim();if(!name){err.textContent="Escribe un nombre para la carpeta.";return}const editingId=folderFormState.mode==="rename"?folderFormState.id:null;if(folderNameTaken(name,editingId)){err.textContent="Ya tienes una carpeta con ese nombre.";return}if(editingId){const f=folders.find(x=>x.id===editingId);if(f)f.name=name.slice(0,40);saveFolders()}else{if(!isPro()&&folders.length>=FREE_LIMITS.folders){err.textContent="Con el plan Gratis puedes tener 2 carpetas.";openUpgradeModal("En el plan Gratis puedes crear 2 carpetas. Con Pro, carpetas ilimitadas.");return}const f={id:"f-"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:name.slice(0,40),icon:"",channelIds:[]};folders.push(f);currentFolder=f.id;saveFolders()}folderFormState=null;folderDeleteArmed=false;currentFavoritePage=1;renderFolderForm();renderAll()});
     input.focus();
   }
   $("folder-chips").addEventListener("click",e=>{
     const b=e.target.closest("button");if(!b)return;const action=b.dataset.folderAction;
-    if(action==="new"){folderDeleteArmed=false;folderFormState={mode:"new"};renderFolderForm();renderFolderBar();return}
+    if(action==="share"){shareFolder();return}if(action==="new"){folderDeleteArmed=false;folderFormState={mode:"new"};renderFolderForm();renderFolderBar();return}
     if(action==="rename"){folderDeleteArmed=false;folderFormState={mode:"rename",id:currentFolder};renderFolderForm();renderFolderBar();return}
     if(action==="delete"){if(!folderDeleteArmed){folderDeleteArmed=true;renderFolderBar();return}folders=folders.filter(f=>f.id!==currentFolder);currentFolder="all";folderDeleteArmed=false;folderFormState=null;saveFolders();currentFavoritePage=1;renderFolderForm();renderAll();return}
     if(b.dataset.folder){currentFolder=b.dataset.folder;folderDeleteArmed=false;currentFavoritePage=1;renderAll()}
@@ -1305,8 +1318,8 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
   let recommendDay="";
   const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
   const hash32=str=>{let h=2166136261;for(let k=0;k<str.length;k++){h^=str.charCodeAt(k);h=Math.imul(h,16777619)}return h>>>0};
-  function renderRecommend(){const list=$("recommend-list"),empty=$("recommend-empty");if(!list)return;const seed=dayKey();recommendDay=seed;const picks=filtered().filter(x=>x&&x.id!=null).map(x=>({x,score:hash32(seed+":"+String(x.id).trim())})).sort((a,b)=>a.score-b.score).slice(0,10).map(v=>v.x);reconcile("recommend-list",picks,"home");empty.hidden=picks.length>0}
-  function renderTrending(){const list=$("trending-list"),empty=$("trending-empty");if(!list)return;const picks=channels.filter(x=>x&&x.id!=null).map(x=>({x,score:scoreFor(x)+viewsFor(x.id)})).filter(v=>v.score>0).sort((a,b)=>b.score-a.score||String(a.x.titulo).localeCompare(String(b.x.titulo),"es")).slice(0,10).map(v=>v.x);reconcile("trending-list",picks,"home");empty.hidden=picks.length>0}
+  function renderRecommend(){const list=$("recommend-list"),empty=$("recommend-empty");if(!list)return;const seed=dayKey();recommendDay=seed;const picks=filtered().filter(x=>x&&x.id!=null).map(x=>({x,score:hash32(seed+":"+String(x.id).trim())})).sort((a,b)=>a.score-b.score).slice(0,10).map(v=>v.x);reconcile("recommend-list",picks,"home");limitCarousel("recommend-list","recommend-pro-hint");empty.hidden=picks.length>0}
+  function renderTrending(){const list=$("trending-list"),empty=$("trending-empty");if(!list)return;const picks=channels.filter(x=>x&&x.id!=null).map(x=>({x,score:scoreFor(x)+viewsFor(x.id)})).filter(v=>v.score>0).sort((a,b)=>b.score-a.score||String(a.x.titulo).localeCompare(String(b.x.titulo),"es")).slice(0,10).map(v=>v.x);reconcile("trending-list",picks,"home");limitCarousel("trending-list","trending-pro-hint");empty.hidden=picks.length>0}
   setInterval(()=>{if(dayKey()!==recommendDay)renderRecommend()},60000);
   function renderAll(){try{window.gmRender?.()}catch{}const results=priorityChannels(filtered()),pages=Math.max(1,Math.ceil(results.length/6));currentChannelPage=Math.min(currentChannelPage,pages);const visible=results.slice((currentChannelPage-1)*6,currentChannelPage*6);reconcile("all-list",visible,"home");renderPagination(results.length);$("home-empty").hidden=!!results.length;renderFolderBar();const favoriteItems=channels.filter(x=>favorites.has(x.id)&&favoriteVisible(x)),favoritePages=Math.max(1,Math.ceil(favoriteItems.length/6));currentFavoritePage=Math.min(currentFavoritePage,favoritePages);reconcile("favorites-list",favoriteItems.slice((currentFavoritePage-1)*6,currentFavoritePage*6),"favorites");renderFavoritesPagination(favoriteItems.length);$("favorites-empty").hidden=!!favorites.size;$("folder-empty").hidden=!(currentFolder!=="all"&&favorites.size>0&&favoriteItems.length===0);$("favorite-count").textContent=favorites.size+" canales guardados";const ads=channels.filter(x=>x.disponible_anunciarse);reconcile("advertise-list",ads,"advertise");$("advertise-empty").hidden=!!ads.length;renderOwnerDashboard();renderTrend();renderFeatured();renderRecommend();renderTrending();renderCart();renderTop10()}
   function suggestions(){const box=$("suggestions"),q=$("search").value.trim().toLowerCase();box.replaceChildren();if(q.length<2)return;filtered().slice(0,5).forEach(x=>{const b=document.createElement("button");b.type="button";b.className="block w-full text-left px-4 py-2 hover:bg-[#29465c]";b.textContent=x.titulo+" · "+x.usuario_telegram;b.addEventListener("click",()=>{$("search").value=x.titulo;box.replaceChildren();renderAll()});box.appendChild(b)})}
@@ -1324,7 +1337,7 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
   const sponsored=document.querySelectorAll("#sponsored-library .sponsored-ad"),bannersKey="lista-golden:banners",bannerState=localStorage.getItem(bannersKey),bannersSection=$("banners-section"),bannersMinimized=$("banners-minimized");
   let bannerIndex=0,bannerTimer=null;
   function renderBanner(index){if(!sponsored.length)return;bannerIndex=(index+sponsored.length)%sponsored.length;const current=sponsored[bannerIndex];$("sponsored-content").replaceChildren(current);sponsored.forEach((el,i)=>el.hidden=i!==bannerIndex);current.classList.remove("banner-slide");void current.offsetWidth;current.classList.add("banner-slide");}
-  function setBannersExpanded(expanded){bannersSection.hidden=!expanded;bannersMinimized.hidden=expanded;localStorage.setItem(bannersKey,String(expanded));if(expanded){renderBanner(bannerIndex);if(!bannerTimer)bannerTimer=setInterval(()=>renderBanner(bannerIndex+1),5000)}else if(bannerTimer){clearInterval(bannerTimer);bannerTimer=null}}
+  function setBannersExpanded(expanded){if(!expanded&&!isPro())expanded=true;bannersSection.hidden=!expanded;bannersMinimized.hidden=expanded;localStorage.setItem(bannersKey,String(expanded));if(expanded){renderBanner(bannerIndex);if(!bannerTimer)bannerTimer=setInterval(()=>renderBanner(bannerIndex+1),5000)}else if(bannerTimer){clearInterval(bannerTimer);bannerTimer=null}}
   renderBanner(0);setBannersExpanded(bannerState===null?true:bannerState==="true");
   const heroPanel=$("hero-panel"),tarjetaKey="tarjeta";localStorage.setItem(tarjetaKey,"true");let heroTouchStartX=0,heroTouchStartY=0;
   heroPanel.addEventListener("touchstart",e=>{const touch=e.changedTouches[0];heroTouchStartX=touch.clientX;heroTouchStartY=touch.clientY},{passive:true});
@@ -1379,7 +1392,7 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
     const x=channels.find(c=>c.id===article.dataset.id);if(!x)return;
     if(description){const expanded=description.classList.toggle("line-clamp-2");description.setAttribute("aria-expanded",String(!expanded));description.setAttribute("aria-label",expanded?"Expandir descripción":"Contraer descripción");return}
     if(button.classList.contains("art-action")){e.preventDefault();if(!button.dataset.link){toast(button.dataset.label+" no está disponible para este canal.",true);return}window.open(button.dataset.link,"_blank","noopener,noreferrer");return}
-    if(button.classList.contains("vote-button")){if(votedChannels.has(x.id))return;button.disabled=true;const result=await updateChannelScore(x.id);if(result.ok){votedChannels.add(x.id);localStorage.setItem("lista-golden-votos",JSON.stringify([...votedChannels]));renderAll();toast("👍 Voto registrado")}else{button.disabled=false;renderAll();toast(result.message||"No se pudo guardar el voto. No se ha sumado ningún punto; inténtalo de nuevo.",true)}return}if(button.classList.contains("favorite")){if(favorites.has(x.id)){favorites.delete(x.id);moveChannelToFolder(x.id,null)}else favorites.add(x.id);persistFavorites();button.classList.add("heart-pop");renderAll();toast(favorites.has(x.id)?"♥ Añadido a favoritos":"Eliminado de favoritos")}
+    if(button.classList.contains("vote-button")){if(votedChannels.has(x.id))return;if(!isPro()&&voteLeft()<=0){openUpgradeModal("En el plan Gratis tienes 3 votos al día. Vuelven mañana, o pasa a Pro para votar sin límite.");return}button.disabled=true;const result=await updateChannelScore(x.id);if(result.ok){votedChannels.add(x.id);spendVote();localStorage.setItem("lista-golden-votos",JSON.stringify([...votedChannels]));renderAll();toast(isPro()?"👍 Voto registrado":"👍 Voto registrado · te quedan "+voteLeft()+" hoy")}else{button.disabled=false;renderAll();toast(result.message||"No se pudo guardar el voto. No se ha sumado ningún punto; inténtalo de nuevo.",true)}return}if(button.classList.contains("favorite")){if(favorites.has(x.id)){favorites.delete(x.id);moveChannelToFolder(x.id,null)}else{if(!isPro()&&favorites.size>=FREE_LIMITS.favorites){openUpgradeModal("En el plan Gratis puedes guardar hasta 15 canales en favoritos. Con Pro, favoritos ilimitados.");return}favorites.add(x.id)}persistFavorites();button.classList.add("heart-pop");renderAll();toast(favorites.has(x.id)?"♥ Añadido a favoritos":"Eliminado de favoritos")}
     if(button.classList.contains("rank-badge")){e.stopPropagation();const score=scoreFor(x),rango=getRank(score),next=rankLevels[rankLevels.indexOf(rango)+1],faltantes=next?Math.max(0,next.min-score):0;document.querySelectorAll("#rank-modal [data-rank-level]").forEach((row,index)=>{row.classList.toggle("is-current",rankLevels[index]===rango);row.style.color=rankLevels[index].color});$("rank-current").textContent=next?`Rango actual: ${rango.nombre} · ${score} puntos · Faltan ${faltantes} puntos para ${next.nombre}`:`Rango actual: ${rango.nombre} · ${score} puntos · Has alcanzado el nivel máximo`;openModal("rank-modal",button);return}if(button.classList.contains("ad-toggle")){const details=article.querySelector(".ad-details"),open=details.hidden;details.hidden=!open;button.setAttribute("aria-label",open?"Ocultar opciones de anuncio":"Mostrar opciones de anuncio");button.title=open?"Ocultar opciones de anuncio":"Mostrar opciones de anuncio";button.setAttribute("aria-expanded",String(open))}
     if(button.classList.contains("subscribe")){registerChannelView(x.id);const link=safeUrl(x.enlace_telegram);if(!link||!/^https:\/\/(t\.me|telegram\.me)\//i.test(link)){toast("El enlace de Telegram no es válido.");return}const opened=window.open(link,"_blank","noopener,noreferrer");if(!opened)toast("Permite las ventanas emergentes para abrir Telegram.");else{button.classList.add("success-pop");toast("✓ Enlace de Telegram abierto · suscripción no verificable ✨")}}
     if(button.classList.contains("channel-share")){const link=safeUrl(x.enlace_telegram),msg=`${x.titulo}\n${x.descripcion}\n${link}`;if(!link){toast("Este canal no tiene un enlace válido.",true);return}window.open("https://t.me/share/url?url="+encodeURIComponent(link)+"&text="+encodeURIComponent(msg),"_blank","noopener,noreferrer")}if(button.classList.contains("channel-email")){const link=safeUrl(x.enlace_telegram),subject="Comparte este canal: "+x.titulo,body=`${x.titulo}\n\n${x.descripcion}\n\nEnlace: ${link}`;if(!link){toast("Este canal no tiene un enlace válido.",true);return}window.open("mailto:?subject="+encodeURIComponent(subject)+"&body="+encodeURIComponent(body),"_blank","noopener,noreferrer")}if(button.classList.contains("report")){reportId=x.id;$("report-channel").textContent=x.titulo;$("report-status").textContent="";openModal("report-modal",button)}
@@ -1527,9 +1540,18 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
   function removeCategorySection(sectionId){const state=organizerState();const category=(state.categories||[]).find(c=>categorySectionId(c)===sectionId);if(!category)return;state.categories=state.categories.filter(c=>c!==category);delete state.visible[sectionId];state.order=(state.order||[]).filter(id=>id!==sectionId);const saved=readCategorySectionConfig();if(saved&&(saved.sectionId===sectionId||saved.category===category))localStorage.removeItem(categorySectionConfigKey);saveOrganizer(state);const fresh=organizerState();renderOrganizer();applyOrganizer(fresh)}
   function renderOrganizer(){const state=organizerState(),list=$('organizer-list');if(!list)return;const items=[...sectionConfig.map(x=>({id:x.id,label:x.label})),...splitCategoryList(state.categories||[]).map(category=>({id:categorySectionId(category),label:'Canales por '+category+' categoría'}))];const order=[...(state.order||[])].filter(id=>items.some(x=>x.id===id));items.forEach(x=>{if(!order.includes(x.id))order.push(x.id)});const commitOrder=()=>{const fresh=organizerState();fresh.order=[...list.children].map(x=>x.dataset.sectionId);saveOrganizer(fresh);applyOrganizer(organizerState())};let dropDone=false;list.ondragover=e=>e.preventDefault();list.ondrop=e=>{e.preventDefault();if(dropDone)return;dropDone=true;commitOrder()};const styleSelect=$('category-style-select');if(styleSelect)styleSelect.value=state.categoryStyle==='2'?'2':'1';list.replaceChildren(...order.map(id=>{const item=items.find(x=>x.id===id),row=document.createElement('div');row.className='organizer-row';row.draggable=true;row.dataset.sectionId=id;const input=document.createElement('button');input.type='button';input.className='organizer-switch';input.id='organizer-'+id;input.setAttribute('role','switch');input.setAttribute('aria-pressed',String(state.visible[id]!==false));input.setAttribute('aria-label',(state.visible[id]!==false?'Desactivar ':'Activar ')+item.label);input.addEventListener('click',()=>{const active=input.getAttribute('aria-pressed')!=='true';input.setAttribute('aria-pressed',String(active));input.setAttribute('aria-label',(active?'Desactivar ':'Activar ')+item.label);state.visible[id]=active;if(active&&id==='stats-panel')releaseStatsSwipe();if(state.categories?.length&&state.categories.some(category=>categorySectionId(category)===id)){const category=state.categories.find(category=>categorySectionId(category)===id);writeCategorySectionConfig({enabled:active,category,sectionId:id})}saveOrganizer(state);applyOrganizer(organizerState())});const label=document.createElement('label');label.htmlFor=input.id;label.textContent=item.label;row.append(input,label);if(state.categories?.some(category=>categorySectionId(category)===id)){const del=document.createElement('button');del.type='button';del.className='organizer-remove';del.setAttribute('aria-label','Eliminar sección '+item.label);del.title='Eliminar sección';del.textContent='×';del.addEventListener('click',()=>removeCategorySection(id));row.appendChild(del)}row.addEventListener('dragstart',e=>{draggedOrganizerRow=row;dropDone=false;row.classList.add('dragging');try{e.dataTransfer.setData('text/plain',id)}catch{}});row.addEventListener('dragend',()=>{row.classList.remove('dragging');draggedOrganizerRow=null;if(dropDone)return;renderOrganizer();applyOrganizer(organizerState())});row.addEventListener('dragover',e=>{e.preventDefault();if(draggedOrganizerRow&&draggedOrganizerRow!==row){const r=row.getBoundingClientRect();list.insertBefore(draggedOrganizerRow,e.clientY<r.top+r.height/2?row:row.nextSibling)}});return row}));const select=$('category-section-select');const available=splitCategoryList(channels.flatMap(x=>channelCategoryList(x)));select.replaceChildren(new Option('Canales por categoría…',''),...available.map(x=>new Option(x,x)));}
   function sectionElement(id){const el=$(id)||document.querySelector('[aria-labelledby="'+id+'"]');if(!el)return null;const home=$('home');let n=el;while(n&&n.parentElement&&n.parentElement!==home)n=n.parentElement;if(n&&n.parentElement===home)return n;return id==='tour-start'?(el.closest('.panel')?.parentElement||el):(el.closest('section')||el)}function applyOrganizer(state){const home=$('home');if(!home)return;renderCategorySections(state);const byId=new Map();sectionConfig.forEach(x=>{if(x.id==='category-section'||x.id==='section-organizer')return;const el=sectionElement(x.id);if(el&&el.parentElement===home)byId.set(x.id,el)});document.querySelectorAll('.custom-category-section').forEach(el=>{if(el.parentElement===home)byId.set(el.dataset.sectionKey,el)});const idOf=new Map([...byId].map(([k,v])=>[v,k]));const slots=[...byId.values()].sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);const domIds=slots.map(el=>idOf.get(el));const wanted=[...new Set((state.order||[]).filter(id=>byId.has(id)))];const desiredIds=[...wanted,...domIds.filter(id=>!wanted.includes(id))];const holders=slots.map(el=>{const h=document.createComment('');home.insertBefore(h,el);return h});desiredIds.forEach((id,k)=>holders[k].replaceWith(byId.get(id)));byId.forEach((el,id)=>{el.hidden=state.visible[id]===false});[...home.children].forEach((el,idx)=>{el.style.order=String(10+idx)})}
-  renderOrganizer();applyOrganizer(organizerState());const sectionSettingsToggle=$('section-settings-toggle'),sectionOrganizer=$('section-organizer');sectionSettingsToggle.addEventListener('click',()=>{show('home');const open=sectionOrganizer.hidden;sectionOrganizer.hidden=!open;sectionSettingsToggle.setAttribute('aria-expanded',String(open));sectionSettingsToggle.setAttribute('aria-label',open?'Cerrar configuración y personalización':'Abrir configuración y personalización')});$('add-category-section').addEventListener('click',()=>{const select=$('category-section-select');if(!select.value)return;const category=select.value.trim(),sectionId=categorySectionId(category);writeCategorySectionConfig({enabled:true,category,sectionId});const state=organizerState();state.categories=[...(state.categories||[]).filter(x=>x!==category),category];state.visible[sectionId]=true;state.order=[...(state.order||[]).filter(id=>id!==sectionId),sectionId];saveOrganizer(state);const fresh=organizerState();renderCategorySections(fresh);renderOrganizer();applyOrganizer(fresh);select.value=''});$('category-style-select').addEventListener('change',e=>{const state=organizerState();state.categoryStyle=e.target.value==='2'?'2':'1';saveOrganizer(state);applyOrganizer(organizerState())});$('organizer-reset').addEventListener('click',()=>{localStorage.removeItem(categorySectionConfigKey);const state={visible:Object.fromEntries(sectionConfig.map(x=>[x.id,true])),order:sectionConfig.map(x=>x.id),categories:[],categoryStyle:'1'};saveOrganizer(state);location.reload()});
+  renderOrganizer();applyOrganizer(organizerState());const sectionSettingsToggle=$('section-settings-toggle'),sectionOrganizer=$('section-organizer');sectionSettingsToggle.addEventListener('click',()=>{show('home');const open=sectionOrganizer.hidden;sectionOrganizer.hidden=!open;sectionSettingsToggle.setAttribute('aria-expanded',String(open));sectionSettingsToggle.setAttribute('aria-label',open?'Cerrar configuración y personalización':'Abrir configuración y personalización')});$('add-category-section').addEventListener('click',()=>{const select=$('category-section-select');if(!select.value)return;if(!isPro()&&(organizerState().categories||[]).filter(Boolean).length>=FREE_LIMITS.categories){openUpgradeModal("En el plan Gratis puedes tener 1 categoría personalizada en el inicio. Con Pro, sin límite.");return}const category=select.value.trim(),sectionId=categorySectionId(category);writeCategorySectionConfig({enabled:true,category,sectionId});const state=organizerState();state.categories=[...(state.categories||[]).filter(x=>x!==category),category];state.visible[sectionId]=true;state.order=[...(state.order||[]).filter(id=>id!==sectionId),sectionId];saveOrganizer(state);const fresh=organizerState();renderCategorySections(fresh);renderOrganizer();applyOrganizer(fresh);select.value=''});$('category-style-select').addEventListener('change',e=>{const state=organizerState();state.categoryStyle=e.target.value==='2'?'2':'1';saveOrganizer(state);applyOrganizer(organizerState())});$('organizer-reset').addEventListener('click',()=>{localStorage.removeItem(categorySectionConfigKey);const state={visible:Object.fromEntries(sectionConfig.map(x=>[x.id,true])),order:sectionConfig.map(x=>x.id),categories:[],categoryStyle:'1'};saveOrganizer(state);location.reload()});
   moveBottomBoxes();
   scheduleFeatured();
+const PLAN_KEY="lista-golden-preview-plan",VOTE_DAY_KEY="lista-golden-vote-day";
+const FREE_LIMITS={folders:2,favorites:15,categories:1,votesPerDay:3,carouselItems:3};
+const PAID_PLANS=["pro","vip","owner_plus"];
+function isPro(){return Boolean(window.planApi&&window.planApi.isPro())}
+function voteLeft(){return window.planApi?window.planApi.voteLeft():0}
+function spendVote(){window.planApi&&window.planApi.spendVote()}
+function openUpgradeModal(reason){window.planApi&&window.planApi.openUpgradeModal(reason)}
+function limitCarousel(listId,hintId){window.planApi&&window.planApi.limitCarousel(listId,hintId)}
+function shareFolder(){window.planApi&&window.planApi.shareFolder()}
 (()=>{
 "use strict";
 const SUPA="https://kldvefcarlvktxkmenme.supabase.co/functions/v1/";
@@ -1671,9 +1693,11 @@ function accountPanel(){
   const plan=String(u?.plan||"free");const free=!plan||["free","gratis"].includes(plan.toLowerCase());
   const expires=fmtDate(u?.plan_expires_at);
   const sub=el("section","dash-card");
-  sub.append(el("p","dash-kicker","Suscripción"),el("h2","dash-title",plan.toUpperCase()),el("p","dash-muted",free?"Plan Gratuito":expires?"Vence el "+expires:"Vitalicio"));
+  sub.append(el("p","dash-kicker","Suscripción"),el("h2","dash-title",isPro()?"Plan Pro · GPlus VIP":"Plan Gratis"),el("p","dash-muted",free?"Plan Gratuito":expires?"Vence el "+expires:"Vitalicio"));
   if(u&&!u.bot_chat_started){const b=el("button","gold-button dash-btn","Activar avisos en el Bot");b.type="button";b.addEventListener("click",()=>openLink(BOT_URL));sub.append(b)}
 
+  if(!tgSessionActive()){const sw=el("div","plan-switch");sw.setAttribute("role","group");sw.setAttribute("aria-label","Probar plan");[["free","Gratis"],["pro","Pro"]].forEach(([pl,label])=>{const b=el("button","",label);b.type="button";b.setAttribute("aria-pressed",String(previewPlan()===pl));b.addEventListener("click",()=>setPreviewPlan(pl));sw.append(b)});sub.append(el("p","dash-muted","Vista previa: prueba cómo se ve cada plan."),sw)}
+  if(!isPro())sub.append(el("p","dash-muted","Votos de hoy: "+votesUsedToday()+" de "+FREE_LIMITS.votesPerDay+" usados"));
   const lic=el("section","dash-card dash-wide");
   lic.append(el("p","dash-kicker","Licencia"),el("h2","dash-title dash-title-sm","Canjear Clave de Licencia"));
   const row=el("div","dash-row-form");
@@ -1718,7 +1742,7 @@ function ownerCard(x,prefix){
   const node=card(x,"dashboard");
   node.querySelectorAll("[id]").forEach(n=>{n.id=prefix+n.id});
   node.querySelectorAll("[aria-controls]").forEach(n=>n.setAttribute("aria-controls",prefix+n.getAttribute("aria-controls")));
-  decorateCard(node,x);return node;
+  decorateCard(node,x);if(isPro())node.classList.add("owner-vip");return node;
 }
 function votesOfChannel(x){return (Number(sdkVotes.get(String(x.id)))||0)+(Number(localExtraVotes.get(String(x.id)))||0)}
 function ownedTotals(owned){
@@ -1998,12 +2022,67 @@ function tgProfileNode(){
   const tags=el("div","dash-badges");
   tags.append(u.is_premium?el("span","dash-badge gold","Telegram Premium"):el("span","dash-badge","Sin Premium"));
   tags.append(el("span","dash-badge",u.language_code?"Idioma: "+String(u.language_code).toUpperCase():"Idioma no disponible"));
+  if(isPro())tags.append(el("span","dash-badge gold","PRO"));
   if(app.user?.role)tags.append(el("span","dash-badge gold",roleLabel[app.user.role]||app.user.role));
   info.append(tags);
   head.append(avatarNode(u,"tg-avatar"),info);
   card.append(head);return card;
 }
-window.gmRender=()=>{renderTgBadge()};
+window.gmRender=()=>{renderTgBadge();renderPlanBadge();document.body.classList.toggle("is-pro",isPro())};
+function tgSessionActive(){return Boolean(tg?.initDataUnsafe?.user)}
+function previewPlan(){try{return localStorage.getItem(PLAN_KEY)==="pro"?"pro":"free"}catch{return "free"}}
+function isPro(){
+  if(!tgSessionActive())return previewPlan()==="pro";
+  const u=app.user;if(!u)return false;
+  if(!PAID_PLANS.includes(String(u.plan||"").toLowerCase()))return false;
+  if(!u.plan_expires_at)return true;
+  const t=Date.parse(u.plan_expires_at);return !Number.isFinite(t)||t>Date.now();
+}
+function renderPlanBadge(){const b=document.getElementById("plan-badge");if(!b)return;const pro=isPro();b.classList.toggle("is-pro",pro);b.textContent=pro?"Plan Pro · GPlus VIP":"Plan Gratis"}
+function setPreviewPlan(pl){try{localStorage.setItem(PLAN_KEY,pl)}catch{}renderPlanBadge();document.body.classList.toggle("is-pro",isPro());renderAll();renderDashboard();toast(isPro()?"Vista previa: plan Pro activo":"Vista previa: plan Gratis activo")}
+function todayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function votesUsedToday(){try{const st=JSON.parse(localStorage.getItem(VOTE_DAY_KEY)||"{}");return st.day===todayKey()?Number(st.n)||0:0}catch{return 0}}
+function voteLeft(){return isPro()?Infinity:Math.max(0,FREE_LIMITS.votesPerDay-votesUsedToday())}
+function spendVote(){try{localStorage.setItem(VOTE_DAY_KEY,JSON.stringify({day:todayKey(),n:votesUsedToday()+1}))}catch{}}
+function openUpgradeModal(reason){
+  let m=document.getElementById("upgrade-modal");
+  if(!m){m=el("div","send-modal");m.id="upgrade-modal";m.hidden=true;m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");document.body.append(m)}
+  m.replaceChildren();
+  const box=el("div","send-box");
+  box.append(el("p","dash-kicker","GPlus VIP · 4,99 €/mes"),el("h2","dash-title dash-title-sm","Hazte Pro"),el("p","dash-muted",reason));
+  const ul=el("ul","upgrade-list");
+  ["Sin anuncios patrocinados ni banners","Carpetas y favoritos ilimitados, con copia de carpeta","Votos sin límite diario","Recomendación Diaria y En Tendencias completos","Filtro de más vistos","Para propietarios: prioridad visual en tus canales"].forEach(t=>ul.append(el("li","",t)));
+  box.append(ul);
+  const actions=el("div","send-actions");
+  const later=el("button","dash-mini","Seguir en Gratis");later.type="button";later.addEventListener("click",closeUpgradeModal);
+  const go=el("button","dash-mini gold-button","Quiero Pro");go.type="button";
+  go.addEventListener("click",()=>{closeUpgradeModal();ownerTelegram("Hola @AIRDAYZ, quiero activar GPlus VIP (4,99 €/mes) en Lista Golden.")});
+  actions.append(later,go);box.append(actions);m.append(box);
+  m.onclick=e=>{if(e.target===m)closeUpgradeModal()};
+  m.hidden=false;go.focus();
+}
+function closeUpgradeModal(){const m=document.getElementById("upgrade-modal");if(m)m.hidden=true}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeUpgradeModal()});
+document.addEventListener("change",e=>{if(e.target?.id==="most-viewed-filter"&&e.target.checked&&!isPro()){e.target.checked=false;e.stopImmediatePropagation();openUpgradeModal("El orden por más vistos es de Pro.")}},true);
+document.getElementById("plan-badge")?.addEventListener("click",()=>{dash.tab="account";renderDashboard();show("dashboard")});
+function limitCarousel(listId,hintId){
+  const list=document.getElementById(listId);if(!list)return;
+  const pro=isPro(),kids=[...list.children];
+  kids.forEach((c,i)=>{const locked=!pro&&i>=FREE_LIMITS.carouselItems;c.classList.toggle("plan-locked",locked);c.inert=locked});
+  let hint=document.getElementById(hintId);
+  if(!pro&&kids.length>FREE_LIMITS.carouselItems){
+    if(!hint){hint=el("div","upgrade-hint");hint.id=hintId;const b=el("button","gold-button dash-mini","Desbloquear con Pro");b.type="button";b.addEventListener("click",()=>openUpgradeModal("Con Pro ves la lista completa de Recomendación Diaria y En Tendencias."));hint.append(el("span","","Plan Gratis: ves los 3 primeros canales de esta lista."),b)}
+    list.after(hint);hint.hidden=false;
+  }else if(hint)hint.hidden=true;
+}
+function shareFolder(){
+  if(!isPro()){openUpgradeModal("Copiar y compartir carpetas es de Pro.");return}
+  const f=folders.find(x=>x.id===currentFolder);if(!f){toast("Abre una carpeta para copiarla.",true);return}
+  const ids=f.channelIds.map(String);
+  const items=channels.filter(x=>ids.includes(String(x.id))&&favorites.has(x.id));
+  const text=["Carpeta: "+f.name,...items.map(x=>"• "+x.titulo+(x.enlace_telegram?" — "+x.enlace_telegram:""))].join("\n");
+  copyText(text).then(ok=>toast(ok?"Carpeta copiada. Pégala donde quieras.":"No se pudo copiar la carpeta.",!ok));
+}
 (()=>{const hdr=document.querySelector(".site-header-fixed");if(!hdr)return;const sync=()=>hdr.classList.toggle("is-scrolled",window.scrollY>40);window.addEventListener("scroll",sync,{passive:true});sync()})();
 function buildSendChannelMessage(picked,ownerId){
   const u=tg?.initDataUnsafe?.user;
@@ -2043,6 +2122,7 @@ function openSendChannelModal(){
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSendChannelModal()});
 document.querySelectorAll('[data-template-id="telegram-list-1-add"],[data-template-id="telegram-list-4-add"]').forEach(a=>{a.setAttribute("aria-haspopup","dialog");a.addEventListener("click",e=>{e.preventDefault();openSendChannelModal()})});
 
+window.planApi={isPro,voteLeft,spendVote,openUpgradeModal,limitCarousel,shareFolder};
 /* ---------- start ---------- */
 const banner=document.getElementById("preview-banner");if(banner)banner.hidden=Boolean(initData);
 document.querySelectorAll('[data-view="dashboard"]').forEach(b=>b.addEventListener("click",()=>renderDashboard()));
@@ -2050,7 +2130,7 @@ function setActiveView(name){show(name)}
 window.setActiveView=setActiveView;
 document.getElementById("tg-badge")?.addEventListener("click",()=>{dash.tab="account";renderDashboard();show("dashboard")});
 renderTgBadge();renderDashboard();
-if(initData){syncAccount().catch(()=>toast("No pudimos sincronizar tu cuenta. Seguimos con los datos de este dispositivo.",true)).finally(renderDashboard)}
+if(initData){syncAccount().catch(()=>toast("No pudimos sincronizar tu cuenta. Seguimos con los datos de este dispositivo.",true)).finally(()=>{renderDashboard();renderAll()})}
 })();
   init();
 })();
