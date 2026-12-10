@@ -174,6 +174,12 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
 @media(min-width:768px){.dash-stats-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .dash-quick{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
 .dash-quick .dash-btn{margin-top:0}
+.gm-box{display:grid;gap:8px;margin-top:12px}
+.gm-actions,.gm-lists,.gm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.gm-actions .dash-mini:disabled{opacity:.6;cursor:not-allowed}
+.gm-lists .dash-mini[aria-pressed="true"]{border-color:#f3c86b;color:#f3c86b;background:#1f2414}
+.gm-editor{display:grid;gap:10px;margin:12px 0;padding:14px;border:1px solid #f3c86b;border-radius:14px;background:#0b1827}
+.gm-editor textarea.dash-input{resize:vertical;font-family:inherit}
 </style>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
@@ -1064,7 +1070,7 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
   const linkUrl=value=>{let raw=String(value??"").trim();if(!raw)return "";if(/^(t\.me|telegram\.me)\//i.test(raw))raw="https://"+raw;return safeUrl(raw)};
   const defaultChannelImage="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80";
   const safeImageUrl=value=>{const raw=String(value??"").trim();if(!raw)return "";try{const drive=raw.match(/^https:\/\/drive\.google\.com\/file\/d\/([^/]+)\/view(?:\?.*)?$/i);if(drive)return `https://lh3.googleusercontent.com/d/${drive[1]}`;const u=new URL(raw,window.location.href);if(!/^https?:$/.test(u.protocol))return "";if(!/\.(?:jpe?g|png|webp)(?:$|[?#])/i.test(u.pathname+u.search+u.hash))return "";return u.href}catch{return ""}};
-  function norm(row,i){return {id:String(row.id??`fila-${i+1}`),created_at:String(row.created_at??row.fecha_alta??row.fecha_creacion??""),imagen:String(row.imagen??row.foto_url??row.image_url??row.foto??""),titulo:String(row.titulo??row["título"]??row.title??"Canal sin título"),usuario_telegram:String(row.usuario_telegram??row.usuario??""),descripcion:String(row.descripcion??row["descripción"]??""),categoria:String(row.categoria??row["categoría"]??"General"),categoria_secundaria:String(row.categoria_secundaria??""),suscriptores:Number(String(row.suscriptores??0).replace(/[^\d.]/g,""))||0,verificado:truth(row.verificado),destacado:marker(row,["destacado","featured","promocion"],["destacado","featured","promocion"]),destacadoExacto:String(row.destacado??"").trim().toLowerCase()==="true",recomendado:marker(row,["recomendado","recommended"],["recomendado","recommended"]),destacado_explicit:["destacado","featured","promocion"].some(k=>Object.prototype.hasOwnProperty.call(row,k)),recomendado_explicit:["recomendado","recommended"].some(k=>Object.prototype.hasOwnProperty.call(row,k)),puntuacionBase:Number(String(row.puntuacion??row.puntos??0).replace(",",".").replace(/[^\d.-]/g,""))||0,precio:Number(String(row.precio??0).replace(",",".").replace(/[^\d.]/g,""))||0,disponible_anunciarse:truth(row.disponible_anunciarse??row.disponible_para_anunciarse),tipo_promocion:String(row.tipo_promocion??"Gratis"),enlace_telegram:String(row.enlace_telegram??""),url_contacto:String(row.url_contacto??""),url_chat:String(row.url_chat??""),url_impulsar:String(row.url_impulsar??""),post_fijado:truth(row.post_fijado),duracion_anuncio:String(row.duracion_anuncio??"Por confirmar"),contenido_xxx_prohibido:truth(row.contenido_xxx_prohibido),apuestas_prohibidas:truth(row.apuestas_prohibidas),gplus:truth(row.gplus??row.GPlus??row.plan_gplus),vigencia_inicio:String(row.vigencia_inicio??row.gplus_desde??""),vigencia_fin:String(row.vigencia_fin??row.gplus_hasta??"")}}
+  function norm(row,i){return {owner_id:String(row.owner_id??row.ownerId??row.id_propietario??"").trim(),listas:listIdsFrom(row.listas??row.lista??""),id:String(row.id??`fila-${i+1}`),created_at:String(row.created_at??row.fecha_alta??row.fecha_creacion??""),imagen:String(row.imagen??row.foto_url??row.image_url??row.foto??""),titulo:String(row.titulo??row["título"]??row.title??"Canal sin título"),usuario_telegram:String(row.usuario_telegram??row.usuario??""),descripcion:String(row.descripcion??row["descripción"]??""),categoria:String(row.categoria??row["categoría"]??"General"),categoria_secundaria:String(row.categoria_secundaria??""),suscriptores:Number(String(row.suscriptores??0).replace(/[^\d.]/g,""))||0,verificado:truth(row.verificado),destacado:marker(row,["destacado","featured","promocion"],["destacado","featured","promocion"]),destacadoExacto:String(row.destacado??"").trim().toLowerCase()==="true",recomendado:marker(row,["recomendado","recommended"],["recomendado","recommended"]),destacado_explicit:["destacado","featured","promocion"].some(k=>Object.prototype.hasOwnProperty.call(row,k)),recomendado_explicit:["recomendado","recommended"].some(k=>Object.prototype.hasOwnProperty.call(row,k)),puntuacionBase:Number(String(row.puntuacion??row.puntos??0).replace(",",".").replace(/[^\d.-]/g,""))||0,precio:Number(String(row.precio??0).replace(",",".").replace(/[^\d.]/g,""))||0,disponible_anunciarse:truth(row.disponible_anunciarse??row.disponible_para_anunciarse),tipo_promocion:String(row.tipo_promocion??"Gratis"),enlace_telegram:String(row.enlace_telegram??""),url_contacto:String(row.url_contacto??""),url_chat:String(row.url_chat??""),url_impulsar:String(row.url_impulsar??""),post_fijado:truth(row.post_fijado),duracion_anuncio:String(row.duracion_anuncio??"Por confirmar"),contenido_xxx_prohibido:truth(row.contenido_xxx_prohibido),apuestas_prohibidas:truth(row.apuestas_prohibidas),gplus:truth(row.gplus??row.GPlus??row.plan_gplus),vigencia_inicio:String(row.vigencia_inicio??row.gplus_desde??""),vigencia_fin:String(row.vigencia_fin??row.gplus_hasta??"")}}
   function csv(text){const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(c===","&&!quoted){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell);if(row.some(v=>v.trim()))rows.push(row);const headers=(rows.shift()||[]).map((x,i)=>i?x.trim():x.replace(/^\uFEFF/,"").trim());return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])))}
   let updatePopoverTimer;function status(text,short){if(text.includes("Fuente conectada")){const stamp=new Date().toLocaleString("es-ES");$("last-update").textContent="↻";$("update-popover-value").textContent=stamp;}}
   async function refresh(silent=false){
@@ -1558,7 +1564,7 @@ async function syncAccount(){
 /* ---------- dashboard ---------- */
 function tabsFor(){
   const role=app.user?.role||"user";const tabs=[["account","Mi Cuenta"]];
-  if(role==="owner"||role==="admin"||app.myChannels.length>0)tabs.push(["channels","Mis Canales"]);
+  if(role==="owner"||role==="admin"||app.myChannels.length>0||ownedChannels().length>0||(!tg?.initDataUnsafe?.user&&currentOwnerId()))tabs.push(["channels","Mis Canales"]);
   if(role==="admin")tabs.push(["admin","Admin"]);
   return tabs;
 }
@@ -1621,7 +1627,55 @@ async function redeem(input,btn,msg){
   }catch{msg.className="dash-msg is-error";msg.textContent="No pudimos conectar con el servidor. Inténtalo de nuevo."}
   finally{btn.disabled=false}
 }
+function sheetChannelsPanel(owned){
+  const wrap=el("div","dash-stack");
+  const score=x=>Number(scoreFor(x))||0;
+  const totalViews=owned.reduce((n,x)=>n+viewsFor(x.id),0);
+  const totalVotes=owned.reduce((n,x)=>n+(Number(sdkVotes.get(String(x.id)))||0)+(Number(localExtraVotes.get(String(x.id)))||0),0);
+  const avg=owned.length?((totalVotes+totalViews)/owned.length):0;
+  const best=owned.slice().sort((a,b)=>score(b)-score(a))[0];
+  const metrics=el("section","dash-card dash-stats dash-stats-4");
+  [[owned.length,"Canales propios"],[totalViews,"Vistas totales"],[totalVotes,"Votos totales"],[avg.toFixed(1).replace(/\.0$/,""),"Interacción media"]].forEach(([n,l])=>{const c=el("div","dash-stat");c.append(el("strong","",n),el("span","",l));metrics.append(c)});
+  const top=el("section","dash-card");
+  top.append(el("p","dash-kicker","Mejor posicionado"),el("h2","dash-title dash-title-sm",best?best.titulo:"—"),el("p","dash-muted",best?`${score(best)} puntos · ${viewsFor(best.id)} vistas · ${(Number(sdkVotes.get(String(best.id)))||0)+(Number(localExtraVotes.get(String(best.id)))||0)} votos`:""));
+  wrap.append(metrics,top);
+  owned.forEach(x=>{
+    const c=el("article","dash-card dash-channel");
+    const head=el("div","dash-row");
+    head.append(el("h2","dash-title dash-title-sm",x.titulo),el("span",`dash-badge ${x.destacado?"gold":""}`,x.destacado?"Destacado":"No destacado"));
+    const stats=el("div","dash-stats-inline");
+    stats.append(el("span","",`${(Number(sdkVotes.get(String(x.id)))||0)+(Number(localExtraVotes.get(String(x.id)))||0)} votos`),el("span","",`${viewsFor(x.id)} vistas`));
+    const lists=el("div","dash-stats-inline");
+    if(x.listas.length)x.listas.forEach(id=>{const l=CHANNEL_LISTS.find(c=>c.id===id);if(l)lists.append(el("span","dash-badge gold",l.name))});else lists.append(el("span","dash-muted","Sin listas"));
+    const b=el("button","gold-button dash-btn","Impulsar Canal");b.type="button";
+    b.addEventListener("click",()=>show("store-view"));
+    c.append(head,stats,lists,b);wrap.append(c);
+  });
+  return wrap;
+}
+function ownerIdField(){
+  const wrap=el("section","dash-card");
+  const inTg=Boolean(tg?.initDataUnsafe?.user);
+  wrap.append(el("p","dash-kicker","Propietario"),el("h2","dash-title dash-title-sm",inTg?"Tu ID de Telegram":"Probar con un ID de propietario"));
+  wrap.append(el("p","dash-muted",inTg?`Mostrando los canales con owner_id ${currentOwnerId()}.`:"Fuera de Telegram puedes escribir un owner_id para ver cómo se ven sus canales. Solo se guarda en este navegador."));
+  if(!inTg){
+    const row=el("div","dash-row-form");
+    const input=el("input","dash-input");input.placeholder="owner_id";input.value=currentOwnerId();input.setAttribute("aria-label","owner_id de prueba");
+    const btn=el("button","gold-button dash-btn","Usar este ID");btn.type="button";btn.style.marginTop="0";
+    btn.addEventListener("click",()=>{const v=input.value.trim();try{if(v)localStorage.setItem("lista-golden-test-owner-id",v);else localStorage.removeItem("lista-golden-test-owner-id")}catch{}renderDashboard()});
+    row.append(input,btn);wrap.append(row);
+  }
+  return wrap;
+}
 function channelsPanel(){
+  const owned=ownedChannels();
+  if(owned.length||!app.myChannels.length){
+    const wrap=el("div","dash-stack");
+    wrap.append(ownerIdField());
+    if(owned.length)wrap.append(sheetChannelsPanel(owned));
+    else wrap.append(el("section","dash-card dash-muted","Aún no hay canales con este owner_id."));
+    return wrap;
+  }
   const wrap=el("div","dash-stack");
   if(!app.myChannels.length){wrap.append(el("section","dash-card dash-muted","Aún no tienes canales registrados."));return wrap}
   app.myChannels.forEach(ch=>{
@@ -1729,6 +1783,90 @@ async function moderate(ch,status,btns){
     renderDashboard();
   }catch{toast("No se pudo actualizar el canal. Inténtalo de nuevo.",true);btns.forEach(b=>b.disabled=false)}
 }
+
+/* ---------- owners, lists and promotion on cards ---------- */
+const CHANNEL_LISTS=[{id:"iniciados",name:"Canales Iniciados"},{id:"veteranos",name:"Canales Veteranos"},{id:"expertos",name:"Canales Expertos"},{id:"golden-vip",name:"Canales Golden VIP"}];
+const listKey=v=>String(v??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+function listIdsFrom(raw){return [...new Set(String(raw??"").split(/[,;|]/).map(t=>{const k=listKey(t);const hit=CHANNEL_LISTS.find(l=>listKey(l.id)===k||listKey(l.name)===k);return hit?hit.id:""}).filter(Boolean))]}
+function currentOwnerId(){const tgId=tg?.initDataUnsafe?.user?.id;if(tgId!=null)return String(tgId);try{return String(localStorage.getItem("lista-golden-test-owner-id")||"").trim()}catch{return ""}}
+function isOwnedBy(x,ownerId){return Boolean(ownerId)&&String(x?.owner_id??"").trim()===String(ownerId)}
+function refreshCardDecor(id){document.querySelectorAll(`article[data-id="${CSS.escape(String(id))}"]`).forEach(node=>{node.querySelectorAll(".gm-box,.gm-editor").forEach(n=>n.remove());delete node.dataset.gm;const x=channels.find(c=>String(c.id)===String(id));if(x)decorateCard(node,x)})}
+function ownedChannels(){const id=currentOwnerId();return id?channels.filter(x=>isOwnedBy(x,id)):[]}
+function canWrite(){return Boolean(initData)}
+async function saveChannelChange(x,body){
+  if(!canWrite()){toast("Abre la app desde Telegram para guardar cambios.",true);return false}
+  try{const d=await post(API.sync,{initData,channelId:x.id,...body});if(d.ok===false)throw new Error();return true}
+  catch{toast("No se pudieron guardar los cambios. Inténtalo de nuevo.",true);return false}
+}
+function decorateCard(node,x){
+  if(!node||node.dataset.gm)return;node.dataset.gm="1";if(!Array.isArray(x.listas))x.listas=[];
+  const box=el("div","gm-box");
+  if(x.destacado){node.classList.add("featured")}
+  const actions=el("div","gm-actions");
+  const feat=el("button","gold-button dash-mini",x.destacado?"Ya destacado":"Destacar");feat.type="button";feat.disabled=Boolean(x.destacado);
+  feat.addEventListener("click",()=>ownerTelegram(`Hola @AIRDAYZ, quiero destacar el canal ${x.titulo} (ID ${x.id}).`));
+  actions.append(feat);
+  const owner=isOwnedBy(x,currentOwnerId());
+  if(owner){
+    const edit=el("button","dash-mini","Editar canal");edit.type="button";
+    edit.addEventListener("click",()=>openChannelEditor(node,x));
+    actions.append(edit);
+  }
+  box.append(actions);
+  if(x.listas?.length){
+    const chips=el("div","gm-chips");
+    x.listas.forEach(id=>{const l=CHANNEL_LISTS.find(c=>c.id===id);if(l)chips.append(el("span","dash-badge gold",l.name))});
+    box.append(chips);
+  }
+  if(owner){
+    const lists=el("div","gm-lists");lists.setAttribute("role","group");lists.setAttribute("aria-label","Listas de este canal");
+    CHANNEL_LISTS.forEach(l=>{
+      const on=x.listas.includes(l.id);
+      const b=el("button","dash-mini",(on?"✓ ":"+ ")+l.name);b.type="button";b.setAttribute("aria-pressed",String(on));
+      b.addEventListener("click",()=>toggleList(x,l,b));lists.append(b);
+    });
+    box.append(lists);
+  }
+  node.append(box);
+}
+async function toggleList(x,l,btn){
+  const member=!x.listas.includes(l.id);
+  btn.disabled=true;
+  const ok=await saveChannelChange(x,{action:"set_channel_list",listId:l.id,member});
+  btn.disabled=false;
+  if(!ok)return;
+  x.listas=member?[...x.listas,l.id]:x.listas.filter(id=>id!==l.id);
+  renderAll();refreshCardDecor(x.id);
+  toast(member?`Añadido a ${l.name}`:`Quitado de ${l.name}`);
+}
+function openChannelEditor(node,x){
+  if(node.querySelector(".gm-editor"))return;
+  const ed=el("form","gm-editor");
+  const t=el("input","dash-input");t.value=x.titulo;t.maxLength=120;t.required=true;t.setAttribute("aria-label","Título del canal");
+  const d=el("textarea","dash-input");d.value=x.descripcion;d.maxLength=1000;d.rows=4;d.setAttribute("aria-label","Descripción del canal");
+  const row=el("div","dash-actions");
+  const save=el("button","gold-button dash-mini","Guardar");save.type="submit";
+  const cancel=el("button","dash-mini","Cancelar");cancel.type="button";cancel.addEventListener("click",()=>ed.remove());
+  row.append(save,cancel);ed.append(field("Título",t),field("Descripción",d),row);
+  ed.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const title=t.value.trim(),desc=d.value.trim();
+    if(!title){toast("El título no puede estar vacío.",true);return}
+    if(!isOwnedBy(x,currentOwnerId())){toast("Solo el propietario puede editar este canal.",true);return}
+    save.disabled=true;
+    const ok=await saveChannelChange(x,{action:"update_channel",titulo:title,descripcion:desc});
+    save.disabled=false;
+    if(!ok)return;
+    x.titulo=title;x.descripcion=desc;renderAll();refreshCardDecor(x.id);toast("Canal actualizado");
+  });
+  node.querySelector(".gm-box").before(ed);t.focus();
+}
+const cardDecorator=new MutationObserver(()=>{
+  document.querySelectorAll("article[data-id]").forEach(node=>{
+    if(node.dataset.gm)return;const x=channels.find(c=>String(c.id)===String(node.dataset.id));if(x)decorateCard(node,x);
+  });
+});
+cardDecorator.observe(document.body,{childList:true,subtree:true});
 
 /* ---------- Telegram profile ---------- */
 function tgInitial(u){const src=(u?.first_name||u?.username||"?").trim();return src.charAt(0).toUpperCase()||"?"}
