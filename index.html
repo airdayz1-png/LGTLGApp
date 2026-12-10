@@ -182,6 +182,35 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
 .gm-editor textarea.dash-input{resize:vertical;font-family:inherit}
 .sync-banner{position:sticky;top:8px;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:12px 14px;border:1px solid #f87171;border-radius:12px;background:#2a1418;color:#fecaca;font-size:14px}
 .sync-banner-text{margin:0;flex:1 1 260px;min-width:0}
+.tg-avatar-wrap{position:relative;display:inline-flex;flex:0 0 auto}
+.tg-online{position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:#22c55e;border:2px solid #0b1827;box-sizing:content-box}
+.tg-badge{cursor:pointer;font:inherit;color:inherit;text-align:left;appearance:none;-webkit-appearance:none}
+.tg-badge:focus-visible{outline:2px solid #f3c86b;outline-offset:2px}
+.tg-id-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tg-copy{display:inline-flex;align-items:center;gap:6px;padding:4px 8px}
+.tg-copy svg{width:14px;height:14px}
+.send-modal{position:fixed;inset:0;z-index:300;background:rgba(3,8,15,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+.send-modal[hidden]{display:none}
+.send-box{width:min(460px,100%);max-height:84dvh;overflow:auto;background:#0b1827;border:1px solid #38516a;border-radius:16px;padding:20px;color:#f4f7fa;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.send-list{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.send-list label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #284159;border-radius:12px;cursor:pointer}
+.send-list input{margin-top:3px;accent-color:#f3c86b;width:16px;height:16px;flex:0 0 auto}
+.send-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+.send-actions button:disabled{opacity:.45;cursor:not-allowed}
+.site-header-fixed{position:sticky;top:0;z-index:150;box-shadow:0 1px 0 #284159;transition:box-shadow .35s ease,background-color .35s ease}
+.site-header-top{transition:padding .35s ease}
+.site-header-fixed nav[aria-label="Navegación principal"]{transition:padding .35s ease}
+.site-header-fixed.is-scrolled{box-shadow:0 10px 30px rgba(0,0,0,.45);background:rgba(11,24,39,.96)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.site-header-fixed.is-scrolled .site-header-top{padding-top:10px!important;padding-bottom:10px!important}
+.site-header-fixed.is-scrolled nav[aria-label="Navegación principal"]{padding-bottom:8px}
+.dash-linked{margin-top:18px;padding-top:16px;border-top:1px solid #284159}
+.dash-stats-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:640px){.dash-stats-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dash-rank-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.dash-rank-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #284159;border-radius:12px;background:#0b1827}
+.dash-rank-pos{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#20374c;color:#f3c86b;font-weight:700}
+.dash-rank-info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dash-rank-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
@@ -194,9 +223,9 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
   <div class="app-shell">
    <header data-template-id="site-header" class="canva-header site-header-fixed border-b border-[#284159] bg-[#0b1827]" style="background:#0b1827ff">
     <div class="max-w-7xl mx-auto px-4 sm:px-7">
-     <div class="flex flex-wrap items-center justify-between gap-3 py-5">
+     <div class="site-header-top flex flex-wrap items-center justify-between gap-3 py-5">
       <div class="flex items-center gap-2">
-       <button id="home-logo" type="button" class="display text-2xl font-bold gold" aria-label="Ir al inicio">✦ Lista Golden</button> <span id="tg-badge" class="tg-badge" hidden></span>
+       <button id="home-logo" type="button" class="display text-2xl font-bold gold" aria-label="Ir al inicio" style="color:#f3c86b; text-align:center; direction:ltr; font-size:18px; line-height:1.333"><canva-richtext style="display:contents"><span style="font-weight:700;font-kerning:normal">✦ LGolden</span></canva-richtext></button> <button type="button" id="tg-badge" class="tg-badge" hidden aria-label="Abrir Mi Cuenta" title="Abrir Mi Cuenta"></button>
       </div>
       <div class="flex flex-wrap items-center gap-2 text-sm">
        <span id="last-update" class="chip" role="button" tabindex="0" aria-live="polite" aria-expanded="false" aria-label="Ver última actualización" title="Ver última actualización">↻</span><button data-template-id="section-settings-toggle" id="section-settings-toggle" type="button" class="canva-button secondary-button rounded-lg h-[38px] w-[38px] inline-flex items-center justify-center" aria-label="Abrir configuración y personalización" aria-controls="section-organizer" aria-expanded="false" title="Configuración y personalización" style="color:#f4f7faff;background:#20374cff"><i data-lucide="settings" aria-hidden="true" style="width:16px;height:16px"></i></button><button data-template-id="app-share-button" id="app-share-button" type="button" class="canva-button secondary-button rounded-lg px-3 py-2 h-[38px] w-[38px] inline-flex items-center justify-center" aria-label="Compartir Lista Golden" title="Compartir Lista Golden" style="color:#f4f7faff"><i data-lucide="share-2" aria-hidden="true" style="width:16px;height:16px"></i></button><button data-template-id="nav-store" id="nav-store" aria-label="Abrir tienda" title="Tienda" type="button" class="canva-button secondary-button rounded-lg px-3 py-2 h-[38px] inline-flex items-center" style="color:#f4f7faff;background:#20374cff">🛍️</button><button id="cart-icon-btn" type="button" class="secondary-button rounded-lg px-3 py-2 relative" aria-label="Abrir carrito" hidden>🛒 <span id="cart-badge" class="gold font-bold">0</span></button>
@@ -530,8 +559,6 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
     </section>
     <section id="dashboard" class="view space-y-6" hidden aria-labelledby="dashboard-title">
      <h1 id="dashboard-title" class="canva-text display font-bold" style="font-weight:700;font-style:normal;font-size:32px">Dashboard</h1>
-     <div id="tg-profile" class="tg-profile"></div>
-     <div id="dash-overview"></div>
      <div id="dash-root"></div>
     </section>
     <section id="owners" class="view space-y-6" hidden aria-labelledby="owners-title">
@@ -1194,10 +1221,11 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
   function setText(el,value){if(el.textContent!==value)el.textContent=value}
   const rankLevels=[{nombre:'🥉 Bronce',min:0,max:99,color:'#cd7f32',className:'rank-bronze',glow:'0px',significado:'Inicio de la comunidad'},{nombre:'🥈 Plata',min:100,max:249,color:'#c0c0c0',className:'rank-silver',glow:'8px',significado:'Comunidad activa'},{nombre:'🥇 Oro',min:250,max:499,color:'#f3c86b',className:'rank-gold',glow:'14px',significado:'Comunidad destacada'},{nombre:'Platino',min:500,max:999,color:'#66dfa9',className:'rank-platinum',glow:'20px',significado:'Gran influencia'},{nombre:'Diamante',min:1000,max:Infinity,color:'#00e5ff',className:'rank-diamond',glow:'28px',significado:'Referente de la comunidad'}];
   function getRank(score){return rankLevels.find(level=>score>=level.min&&score<=level.max)||rankLevels[0]}
+  let cardSeq=0;
   function card(x,context){
     const node=$("channel-template").content.firstElementChild.cloneNode(true);node.dataset.id=x.id;
     const channelTitle=node.querySelector('[data-template-id="channel-name"]'),channelMetadata=node.querySelector('.channel-metadata');
-    const metadataId='channel-metadata-'+String(x.id).replace(/[^a-zA-Z0-9_-]/g,'-');channelMetadata.id=metadataId;channelTitle.setAttribute('aria-controls',metadataId);channelTitle.setAttribute('aria-expanded','false');
+    const metadataId='channel-metadata-'+String(x.id).replace(/[^a-zA-Z0-9_-]/g,'-')+'-'+(++cardSeq);channelMetadata.id=metadataId;channelTitle.setAttribute('aria-controls',metadataId);channelTitle.setAttribute('aria-expanded','false');
     node.classList.toggle("featured",x.destacado);const createdAt=Date.parse(x.created_at);node.querySelector(".new-channel-badge").hidden=!(Number.isFinite(createdAt)&&Date.now()-createdAt>=0&&Date.now()-createdAt<=30*24*60*60*1000);node.querySelector(".featured-badge").classList.toggle("hidden",!x.destacado);node.querySelector(".verified").classList.toggle("hidden",!x.verificado);
     const score=Number(scoreFor(x));
     const rango=getRank(Number.isFinite(score)&&score>=0?score:0);
@@ -1617,13 +1645,11 @@ async function syncAccount(){
 
 /* ---------- dashboard ---------- */
 function tabsFor(){
-  const role=app.user?.role||"user";const tabs=[["account","Mi Cuenta"]];
-  if(role==="owner"||role==="admin"||app.myChannels.length>0||ownedChannels().length>0||(!tg?.initDataUnsafe?.user&&currentOwnerId()))tabs.push(["channels","Mis Canales"]);
+  const role=app.user?.role||"user";const tabs=[["account","Mi Cuenta"],["channels","Mis Canales"]];
   if(role==="admin")tabs.push(["admin","Admin"]);
   return tabs;
 }
 function renderDashboard(){
-  renderTgProfile();renderOverview();
   const root=document.getElementById("dash-root");if(!root)return;
   const tabs=tabsFor();if(!tabs.some(([id])=>id===dash.tab))dash.tab="account";
   root.replaceChildren();
@@ -1663,7 +1689,14 @@ function accountPanel(){
   const stats=el("div","dash-stats");
   [[favorites.size,"Canales favoritos"],[folders.length,"Carpetas"],[votedChannels.size,"Canales votados"]].forEach(([n,l])=>{const c=el("div","dash-stat");c.append(el("strong","",n),el("span","",l));stats.append(c)});
   sum.append(stats);
-  wrap.append(sub,lic,sum);return wrap;
+  const owned=ownedChannels();const t=ownedTotals(owned);
+  const linked=el("div","dash-linked");linked.append(el("p","dash-kicker","Tus canales vinculados"));
+  const lstats=el("div","dash-stats dash-stats-4");
+  [[t.featured,"Destacados"],[t.published,"Publicados"],[t.views,"Vistas"],[t.votes,"Votos"]].forEach(([n,l])=>{const c=el("div","dash-stat");c.append(el("strong","",Number(n).toLocaleString("es-ES")),el("span","",l));lstats.append(c)});
+  linked.append(lstats);
+  if(!owned.length)linked.append(el("p","dash-muted",currentOwnerId()?"Aún no tienes canales vinculados a tu ID de Telegram en la hoja.":"Abre la app desde Telegram para ver tus canales."));
+  sum.append(linked);
+  const profileCard=tgProfileNode();profileCard.classList.add("dash-wide");wrap.append(profileCard,sum,sub,lic);return wrap;
 }
 async function redeem(input,btn,msg){
   const code=input.value.trim();
@@ -1681,30 +1714,42 @@ async function redeem(input,btn,msg){
   }catch{msg.className="dash-msg is-error";msg.textContent="No pudimos conectar con el servidor. Inténtalo de nuevo."}
   finally{btn.disabled=false}
 }
+function ownerCard(x,prefix){
+  const node=card(x,"dashboard");
+  node.querySelectorAll("[id]").forEach(n=>{n.id=prefix+n.id});
+  node.querySelectorAll("[aria-controls]").forEach(n=>n.setAttribute("aria-controls",prefix+n.getAttribute("aria-controls")));
+  decorateCard(node,x);return node;
+}
+function votesOfChannel(x){return (Number(sdkVotes.get(String(x.id)))||0)+(Number(localExtraVotes.get(String(x.id)))||0)}
+function ownedTotals(owned){
+  return {
+    featured:owned.filter(x=>x.destacado).length,
+    published:owned.length,
+    views:owned.reduce((n,x)=>n+viewsFor(x.id),0),
+    votes:owned.reduce((n,x)=>n+votesOfChannel(x),0)
+  };
+}
 function sheetChannelsPanel(owned){
   const wrap=el("div","dash-stack");
+  const votesOf=votesOfChannel;
   const score=x=>Number(scoreFor(x))||0;
   const totalViews=owned.reduce((n,x)=>n+viewsFor(x.id),0);
-  const totalVotes=owned.reduce((n,x)=>n+(Number(sdkVotes.get(String(x.id)))||0)+(Number(localExtraVotes.get(String(x.id)))||0),0);
+  const totalVotes=owned.reduce((n,x)=>n+votesOf(x),0);
   const avg=owned.length?((totalVotes+totalViews)/owned.length):0;
-  const best=owned.slice().sort((a,b)=>score(b)-score(a))[0];
   const metrics=el("section","dash-card dash-stats dash-stats-4");
   [[owned.length,"Canales propios"],[totalViews,"Vistas totales"],[totalVotes,"Votos totales"],[avg.toFixed(1).replace(/\.0$/,""),"Interacción media"]].forEach(([n,l])=>{const c=el("div","dash-stat");c.append(el("strong","",n),el("span","",l));metrics.append(c)});
-  const top=el("section","dash-card");
-  top.append(el("p","dash-kicker","Mejor posicionado"),el("h2","dash-title dash-title-sm",best?best.titulo:"—"),el("p","dash-muted",best?`${score(best)} puntos · ${viewsFor(best.id)} vistas · ${(Number(sdkVotes.get(String(best.id)))||0)+(Number(localExtraVotes.get(String(best.id)))||0)} votos`:""));
-  wrap.append(metrics,top);
-  owned.forEach(x=>{
-    const c=el("article","dash-card dash-channel");
-    const head=el("div","dash-row");
-    head.append(el("h2","dash-title dash-title-sm",x.titulo),el("span",`dash-badge ${x.destacado?"gold":""}`,x.destacado?"Destacado":"No destacado"));
-    const stats=el("div","dash-stats-inline");
-    stats.append(el("span","",`${(Number(sdkVotes.get(String(x.id)))||0)+(Number(localExtraVotes.get(String(x.id)))||0)} votos`),el("span","",`${viewsFor(x.id)} vistas`));
-    const lists=el("div","dash-stats-inline");
-    if(x.listas.length)x.listas.forEach(id=>{const l=CHANNEL_LISTS.find(c=>c.id===id);if(l)lists.append(el("span","dash-badge gold",l.name))});else lists.append(el("span","dash-muted","Sin listas"));
-    const b=el("button","gold-button dash-btn","Impulsar Canal");b.type="button";
-    b.addEventListener("click",()=>show("store-view"));
-    c.append(head,stats,lists,b);wrap.append(c);
-  });
+  wrap.append(metrics);
+  const mine=el("section","dash-stack");
+  mine.append(el("h2","dash-title dash-title-sm","Mis canales"));
+  owned.forEach(x=>mine.append(ownerCard(x,"mine-")));
+  wrap.append(mine);
+  const best=owned.slice().sort((a,b)=>score(b)-score(a)||String(a.titulo).localeCompare(String(b.titulo),"es"));
+  const top=el("section","dash-card dash-rank");
+  top.append(el("p","dash-kicker","Ranking"),el("h2","dash-title dash-title-sm","Mejor posicionados"));
+  const list=el("ol","dash-rank-list");
+  best.forEach(x=>{const li=el("li","dash-rank-item");const pos=el("span","dash-rank-pos",String(best.indexOf(x)+1));const info=el("div","dash-rank-info");info.append(el("strong","",String(x.titulo||"Sin título")),el("span","dash-muted",(x.usuario_telegram?String(x.usuario_telegram)+" · ":"")+viewsFor(x.id).toLocaleString("es-ES")+" vistas · "+votesOf(x).toLocaleString("es-ES")+" votos"));li.append(pos,info);list.append(li)});
+  top.append(list);
+  wrap.append(top);
   return wrap;
 }
 function ownerIdField(){
@@ -1725,9 +1770,9 @@ function channelsPanel(){
   const owned=ownedChannels();
   if(owned.length||!app.myChannels.length){
     const wrap=el("div","dash-stack");
-    wrap.append(ownerIdField());
     if(owned.length)wrap.append(sheetChannelsPanel(owned));
-    else wrap.append(el("section","dash-card dash-muted","Aún no hay canales con este owner_id."));
+    else wrap.append(el("section","dash-card dash-muted",currentOwnerId()?"Aún no hay canales vinculados a tu ID de Telegram en la hoja.":"Abre la app desde Telegram para ver tus canales, o prueba con un ID de propietario."));
+    wrap.append(ownerIdField());
     return wrap;
   }
   const wrap=el("div","dash-stack");
@@ -1841,7 +1886,7 @@ async function moderate(ch,status,btns){
 /* ---------- owners, lists and promotion on cards ---------- */
 function currentOwnerId(){const tgId=tg?.initDataUnsafe?.user?.id;if(tgId!=null)return String(tgId);try{return String(localStorage.getItem("lista-golden-test-owner-id")||"").trim()}catch{return ""}}
 function isOwnedBy(x,ownerId){return Boolean(ownerId)&&String(x?.owner_id??"").trim()===String(ownerId)}
-function refreshCardDecor(id){document.querySelectorAll(`article[data-id="${CSS.escape(String(id))}"]`).forEach(node=>{node.querySelectorAll(".gm-box,.gm-editor").forEach(n=>n.remove());delete node.dataset.gm;const x=channels.find(c=>String(c.id)===String(id));if(x)decorateCard(node,x)})}
+function refreshCardDecor(){if(dash.tab==="channels")renderDashboard();}
 function ownedChannels(){const id=currentOwnerId();return id?channels.filter(x=>isOwnedBy(x,id)):[]}
 function canWrite(){return Boolean(initData)}
 async function saveChannelChange(x,body){
@@ -1870,6 +1915,9 @@ function decorateCard(node,x){
     box.append(chips);
   }
   if(owner){
+    const promo=el("button","dash-mini","Impulsar Canal");promo.type="button";promo.addEventListener("click",()=>show("store-view"));actions.append(promo);
+  }
+  if(owner){
     const lists=el("div","gm-lists");lists.setAttribute("role","group");lists.setAttribute("aria-label","Listas de este canal");
     CHANNEL_LISTS.forEach(l=>{
       const on=x.listas.includes(l.id);
@@ -1887,7 +1935,7 @@ async function toggleList(x,l,btn){
   btn.disabled=false;
   if(!ok)return;
   x.listas=member?[...x.listas,l.id]:x.listas.filter(id=>id!==l.id);
-  renderAll();refreshCardDecor(x.id);
+  renderAll();refreshCardDecor();
   toast(member?`Añadido a ${l.name}`:`Quitado de ${l.name}`);
 }
 function openChannelEditor(node,x){
@@ -1908,17 +1956,10 @@ function openChannelEditor(node,x){
     const ok=await saveChannelChange(x,{action:"update_channel",titulo:title,descripcion:desc});
     save.disabled=false;
     if(!ok)return;
-    x.titulo=title;x.descripcion=desc;renderAll();refreshCardDecor(x.id);toast("Canal actualizado");
+    x.titulo=title;x.descripcion=desc;renderAll();refreshCardDecor();toast("Canal actualizado");
   });
   node.querySelector(".gm-box").before(ed);t.focus();
 }
-const cardDecorator=new MutationObserver(()=>{
-  document.querySelectorAll("article[data-id]").forEach(node=>{
-    if(node.dataset.gm)return;const x=channels.find(c=>String(c.id)===String(node.dataset.id));if(x)decorateCard(node,x);
-  });
-});
-cardDecorator.observe(document.body,{childList:true,subtree:true});
-
 /* ---------- Telegram profile ---------- */
 function tgInitial(u){const src=(u?.first_name||u?.username||"?").trim();return src.charAt(0).toUpperCase()||"?"}
 function avatarNode(u,cls){
@@ -1931,59 +1972,83 @@ function renderTgBadge(){
   const badge=document.getElementById("tg-badge");if(!badge)return;
   const u=tg?.initDataUnsafe?.user;
   badge.replaceChildren();
-  badge.hidden=!u;
-  if(!u)return;
-  badge.append(avatarNode(u,"tg-badge-avatar"),el("span","",u.username?"@"+u.username:(u.first_name||"Telegram")));
+  badge.hidden=false;
+  if(!u){const wrap=el("span","tg-avatar-wrap");wrap.append(el("span","tg-badge-avatar","?"));badge.append(wrap,el("span","","Sin Conexión"));return}
+  const wrap=el("span","tg-avatar-wrap");const dot=el("span","tg-online");dot.setAttribute("aria-hidden","true");wrap.append(avatarNode(u,"tg-badge-avatar"),dot);
+  badge.append(wrap,el("span","",u.username?"@"+u.username:(u.first_name||"Telegram")));
 }
-function renderTgProfile(){
-  const root=document.getElementById("tg-profile");if(!root)return;
+const COPY_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+function tgProfileNode(){
   const u=tg?.initDataUnsafe?.user;
-  root.replaceChildren();
   const card=el("section","dash-card tg-profile-card");
   if(!u){
     card.append(el("p","dash-kicker","Perfil de Telegram"),el("h2","dash-title dash-title-sm","Modo navegador"),el("p","dash-muted","Estás viendo la app fuera de Telegram, así que no hay datos de sesión. Ábrela desde Telegram para ver tu perfil aquí."));
-    root.append(card);return;
+    return card;
   }
   const name=[u.first_name,u.last_name].filter(Boolean).join(" ")||"Sin nombre";
   const head=el("div","tg-head");
   const info=el("div","tg-info");
   info.append(el("p","dash-kicker","Perfil de Telegram"),el("h2","dash-title dash-title-sm",name));
   info.append(u.username?el("p","dash-muted","@"+u.username):el("p","dash-muted","Sin @usuario público. Puedes crearlo en Telegram › Ajustes."));
-  info.append(el("p","dash-muted","ID de Telegram: "+u.id));
+  const idRow=el("div","tg-id-row");
+  idRow.append(el("span","dash-muted","ID de Telegram: "+u.id));
+  const copy=el("button","dash-mini tg-copy");copy.type="button";copy.setAttribute("aria-label","Copiar ID de Telegram");copy.title="Copiar ID";copy.innerHTML=COPY_ICON;
+  copy.addEventListener("click",async()=>{const ok=await copyText(String(u.id));toast(ok?"ID copiado al portapapeles":"No se pudo copiar el ID",!ok)});
+  idRow.append(copy);info.append(idRow);
   const tags=el("div","dash-badges");
   tags.append(u.is_premium?el("span","dash-badge gold","Telegram Premium"):el("span","dash-badge","Sin Premium"));
   tags.append(el("span","dash-badge",u.language_code?"Idioma: "+String(u.language_code).toUpperCase():"Idioma no disponible"));
   if(app.user?.role)tags.append(el("span","dash-badge gold",roleLabel[app.user.role]||app.user.role));
   info.append(tags);
   head.append(avatarNode(u,"tg-avatar"),info);
-  card.append(head);root.append(card);
+  card.append(head);return card;
 }
-window.gmRender=()=>{renderOverview();renderTgBadge()};
-/* ---------- Dashboard overview ---------- */
-function renderOverview(){
-  const root=document.getElementById("dash-overview");if(!root)return;
-  const list=Array.isArray(channels)?channels:[];
-  const hasActivity=x=>(Number(sdkVotes.get(String(x.id)))||0)+(Number(localExtraVotes.get(String(x.id)))||0)>0||viewsFor(x.id)>0;
-  const total=list.length;
-  const active=list.filter(hasActivity).length;
-  const featured=list.filter(x=>x.destacado).length;
-  const categories=new Set(list.flatMap(x=>channelCategoryList(x)).filter(Boolean)).size;
-  root.replaceChildren();
-  const grid=el("div","dash-stats dash-stats-4");
-  [[total,"Canales registrados"],[active,"Con votos o vistas"],[featured,"Destacados"],[categories,"Categorías"]].forEach(([n,l])=>{const c=el("div","dash-stat");c.append(el("strong","",n),el("span","",l));grid.append(c)});
-  const quick=el("section","dash-card dash-quick");
-  const text=el("div","");
-  text.append(el("p","dash-kicker","Gestión"),el("h2","dash-title dash-title-sm","Panel de propietarios"),el("p","dash-muted","Revisa tus canales, impulsa su visibilidad y gestiona los anuncios."));
-  const go=el("button","gold-button dash-btn","Abrir Admin");go.type="button";
-  go.addEventListener("click",()=>show("owners"));
-  quick.append(text,go);
-  root.append(grid,quick);
+window.gmRender=()=>{renderTgBadge()};
+(()=>{const hdr=document.querySelector(".site-header-fixed");if(!hdr)return;const sync=()=>hdr.classList.toggle("is-scrolled",window.scrollY>40);window.addEventListener("scroll",sync,{passive:true});sync()})();
+function buildSendChannelMessage(picked,ownerId){
+  const u=tg?.initDataUnsafe?.user;
+  const who=u?.username?"@"+u.username:(u?.first_name||"Sin usuario público");
+  const lines=["Hola @AIRDAYZ, quiero enviar estos canales a Lista Golden.","Usuario Telegram: "+who,"ID de Telegram: "+ownerId];
+  picked.forEach((x,i)=>{lines.push("","Canal "+(i+1)+": "+String(x.titulo||"Sin título"),"Usuario del canal: "+String(x.usuario_telegram||"-"),"Enlace: "+String(x.enlace_telegram||"-"),"Categoría: "+String(x.categoria||"-"),"Suscriptores: "+String(x.suscriptores||"-"),"ID en la hoja: "+String(x.id));});
+  return lines.join("\n");
 }
+function closeSendChannelModal(){const m=document.getElementById("send-channel-modal");if(m)m.hidden=true}
+function openSendChannelModal(){
+  const ownerId=currentOwnerId();
+  const owned=ownedChannels();
+  let modal=document.getElementById("send-channel-modal");
+  if(!modal){modal=el("div","send-modal");modal.id="send-channel-modal";modal.hidden=true;modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");modal.setAttribute("aria-labelledby","send-channel-title");document.body.append(modal)}
+  modal.replaceChildren();
+  const box=el("div","send-box");
+  const title=el("h2","dash-title dash-title-sm","Enviar canal a @AIRDAYZ");title.id="send-channel-title";
+  box.append(title,el("p","dash-muted",ownerId?"Elige los canales vinculados a tu ID de Telegram.":"Abre la app desde Telegram para ver tus canales."));
+  const list=el("div","send-list");const boxes=[];
+  if(!owned.length)list.append(el("p","dash-muted",ownerId?"No hay canales con tu ID de Telegram en la hoja.":"No hay canales vinculados."));
+  owned.forEach(x=>{const label=el("label","");const cb=document.createElement("input");cb.type="checkbox";cb.value=String(x.id);boxes.push([cb,x]);label.append(cb,el("span","",String(x.titulo||"Sin título")+(x.usuario_telegram?" · "+x.usuario_telegram:"")));list.append(label)});
+  box.append(list);
+  const actions=el("div","send-actions");
+  const cancel=el("button","dash-mini","Cancelar");cancel.type="button";cancel.addEventListener("click",closeSendChannelModal);
+  const confirm=el("button","dash-mini gold-button","Confirmar y abrir chat");confirm.type="button";confirm.disabled=!owned.length;
+  confirm.addEventListener("click",()=>{
+    const picked=boxes.filter(([cb])=>cb.checked).map(([,x])=>x);
+    if(!picked.length){toast("Selecciona al menos un canal.",true);return}
+    window.open("https://t.me/AIRDAYZ?text="+encodeURIComponent(buildSendChannelMessage(picked,ownerId)),"_blank","noopener,noreferrer");
+    closeSendChannelModal();
+  });
+  actions.append(cancel,confirm);box.append(actions);modal.append(box);
+  modal.onclick=e=>{if(e.target===modal)closeSendChannelModal()};
+  modal.hidden=false;
+  (boxes[0]?.[0]||cancel).focus();
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSendChannelModal()});
+document.querySelectorAll('[data-template-id="telegram-list-1-add"],[data-template-id="telegram-list-4-add"]').forEach(a=>{a.setAttribute("aria-haspopup","dialog");a.addEventListener("click",e=>{e.preventDefault();openSendChannelModal()})});
+
 /* ---------- start ---------- */
 const banner=document.getElementById("preview-banner");if(banner)banner.hidden=Boolean(initData);
 document.querySelectorAll('[data-view="dashboard"]').forEach(b=>b.addEventListener("click",()=>renderDashboard()));
 function setActiveView(name){show(name)}
 window.setActiveView=setActiveView;
+document.getElementById("tg-badge")?.addEventListener("click",()=>{dash.tab="account";renderDashboard();show("dashboard")});
 renderTgBadge();renderDashboard();
 if(initData){syncAccount().catch(()=>toast("No pudimos sincronizar tu cuenta. Seguimos con los datos de este dispositivo.",true)).finally(renderDashboard)}
 })();
