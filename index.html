@@ -180,6 +180,8 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
 .gm-lists .dash-mini[aria-pressed="true"]{border-color:#f3c86b;color:#f3c86b;background:#1f2414}
 .gm-editor{display:grid;gap:10px;margin:12px 0;padding:14px;border:1px solid #f3c86b;border-radius:14px;background:#0b1827}
 .gm-editor textarea.dash-input{resize:vertical;font-family:inherit}
+.sync-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:12px 14px;border:1px solid #f87171;border-radius:12px;background:#2a1418;color:#fecaca;font-size:14px}
+.sync-banner-text{margin:0;flex:1 1 260px;min-width:0}
 </style>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
@@ -1070,9 +1072,47 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
   const linkUrl=value=>{let raw=String(value??"").trim();if(!raw)return "";if(/^(t\.me|telegram\.me)\//i.test(raw))raw="https://"+raw;return safeUrl(raw)};
   const defaultChannelImage="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80";
   const safeImageUrl=value=>{const raw=String(value??"").trim();if(!raw)return "";try{const drive=raw.match(/^https:\/\/drive\.google\.com\/file\/d\/([^/]+)\/view(?:\?.*)?$/i);if(drive)return `https://lh3.googleusercontent.com/d/${drive[1]}`;const u=new URL(raw,window.location.href);if(!/^https?:$/.test(u.protocol))return "";if(!/\.(?:jpe?g|png|webp)(?:$|[?#])/i.test(u.pathname+u.search+u.hash))return "";return u.href}catch{return ""}};
-  function norm(row,i){return {owner_id:String(row.owner_id??row.ownerId??row.id_propietario??"").trim(),listas:listIdsFrom(row.listas??row.lista??""),id:String(row.id??`fila-${i+1}`),created_at:String(row.created_at??row.fecha_alta??row.fecha_creacion??""),imagen:String(row.imagen??row.foto_url??row.image_url??row.foto??""),titulo:String(row.titulo??row["título"]??row.title??"Canal sin título"),usuario_telegram:String(row.usuario_telegram??row.usuario??""),descripcion:String(row.descripcion??row["descripción"]??""),categoria:String(row.categoria??row["categoría"]??"General"),categoria_secundaria:String(row.categoria_secundaria??""),suscriptores:Number(String(row.suscriptores??0).replace(/[^\d.]/g,""))||0,verificado:truth(row.verificado),destacado:marker(row,["destacado","featured","promocion"],["destacado","featured","promocion"]),destacadoExacto:String(row.destacado??"").trim().toLowerCase()==="true",recomendado:marker(row,["recomendado","recommended"],["recomendado","recommended"]),destacado_explicit:["destacado","featured","promocion"].some(k=>Object.prototype.hasOwnProperty.call(row,k)),recomendado_explicit:["recomendado","recommended"].some(k=>Object.prototype.hasOwnProperty.call(row,k)),puntuacionBase:Number(String(row.puntuacion??row.puntos??0).replace(",",".").replace(/[^\d.-]/g,""))||0,precio:Number(String(row.precio??0).replace(",",".").replace(/[^\d.]/g,""))||0,disponible_anunciarse:truth(row.disponible_anunciarse??row.disponible_para_anunciarse),tipo_promocion:String(row.tipo_promocion??"Gratis"),enlace_telegram:String(row.enlace_telegram??""),url_contacto:String(row.url_contacto??""),url_chat:String(row.url_chat??""),url_impulsar:String(row.url_impulsar??""),post_fijado:truth(row.post_fijado),duracion_anuncio:String(row.duracion_anuncio??"Por confirmar"),contenido_xxx_prohibido:truth(row.contenido_xxx_prohibido),apuestas_prohibidas:truth(row.apuestas_prohibidas),gplus:truth(row.gplus??row.GPlus??row.plan_gplus),vigencia_inicio:String(row.vigencia_inicio??row.gplus_desde??""),vigencia_fin:String(row.vigencia_fin??row.gplus_hasta??"")}}
+  function norm(row,i){return {owner_id:String(row.owner_id??row.ownerId??row.id_propietario??"").trim(),listas:listIdsFrom(row.listas??row.lista??""),id:String(row.id??"").trim(),created_at:String(row.created_at??row.fecha_alta??row.fecha_creacion??""),imagen:String(row.imagen??row.foto_url??row.image_url??row.foto??""),titulo:String(row.titulo??row["título"]??row.title??"Canal sin título"),usuario_telegram:String(row.usuario_telegram??row.usuario??""),descripcion:String(row.descripcion??row["descripción"]??""),categoria:String(row.categoria??row["categoría"]??"General"),categoria_secundaria:String(row.categoria_secundaria??""),suscriptores:Number(String(row.suscriptores??0).replace(/[^\d.]/g,""))||0,verificado:truth(row.verificado),destacado:marker(row,["destacado","featured","promocion"],["destacado","featured","promocion"]),destacadoExacto:String(row.destacado??"").trim().toLowerCase()==="true",recomendado:marker(row,["recomendado","recommended"],["recomendado","recommended"]),destacado_explicit:["destacado","featured","promocion"].some(k=>Object.prototype.hasOwnProperty.call(row,k)),recomendado_explicit:["recomendado","recommended"].some(k=>Object.prototype.hasOwnProperty.call(row,k)),puntuacionBase:Number(String(row.puntuacion??row.puntos??0).replace(",",".").replace(/[^\d.-]/g,""))||0,precio:Number(String(row.precio??0).replace(",",".").replace(/[^\d.]/g,""))||0,disponible_anunciarse:truth(row.disponible_anunciarse??row.disponible_para_anunciarse),tipo_promocion:String(row.tipo_promocion??"Gratis"),enlace_telegram:String(row.enlace_telegram??""),url_contacto:String(row.url_contacto??""),url_chat:String(row.url_chat??""),url_impulsar:String(row.url_impulsar??""),post_fijado:truth(row.post_fijado),duracion_anuncio:String(row.duracion_anuncio??"Por confirmar"),contenido_xxx_prohibido:truth(row.contenido_xxx_prohibido),apuestas_prohibidas:truth(row.apuestas_prohibidas),gplus:truth(row.gplus??row.GPlus??row.plan_gplus),vigencia_inicio:String(row.vigencia_inicio??row.gplus_desde??""),vigencia_fin:String(row.vigencia_fin??row.gplus_hasta??"")}}
   function csv(text){const rows=[];let row=[],cell="",quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(c===","&&!quoted){row.push(cell);cell=""}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&text[i+1]==="\n")i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=""}else cell+=c}row.push(cell);if(row.some(v=>v.trim()))rows.push(row);const headers=(rows.shift()||[]).map((x,i)=>i?x.trim():x.replace(/^\uFEFF/,"").trim());return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h,r[i]??""])))}
   let updatePopoverTimer;function status(text,short){if(text.includes("Fuente conectada")){const stamp=new Date().toLocaleString("es-ES");$("last-update").textContent="↻";$("update-popover-value").textContent=stamp;}}
+  const userError=m=>Object.assign(new Error(m),{userMessage:m});
+  function sheetCsvUrl(raw){
+    let u;try{u=new URL(String(raw||"").trim())}catch{return String(raw||"")}
+    if(!/(^|\.)docs\.google\.com$/i.test(u.hostname))return u.href;
+    const m=u.pathname.match(/\/spreadsheets\/d\/(e\/)?([^/]+)/);if(!m)return u.href;
+    const gid=u.searchParams.get("gid")||(u.hash.match(/gid=(\d+)/)||[])[1]||"";
+    const isPublished=Boolean(m[1])||/\/pub(html)?(\/|$)/.test(u.pathname);
+    const out=new URL(`https://docs.google.com/spreadsheets/d/${m[1]||""}${m[2]}/${isPublished?"pub":"export"}`);
+    if(isPublished)out.searchParams.set("output","csv");else out.searchParams.set("format","csv");
+    if(gid)out.searchParams.set("gid",gid);
+    return out.href;
+  }
+  function sheetResponseError(response){
+    const s=response.status;
+    if(s===401||s===403)return "La hoja no es pública. Compártela como «Cualquier persona con el enlace» o publícala en la web (Archivo › Compartir › Publicar en la web, formato CSV).";
+    if(s===404)return "No encontramos la hoja con este enlace. Usa el enlace de publicación o de exportación CSV de Google Sheets.";
+    if(s===400)return "Google no reconoce este enlace o la pestaña indicada. Revisa el número gid al final del enlace.";
+    return `Google respondió con un error ${s}. Reintenta en unos minutos.`;
+  }
+  function explainSyncError(err){
+    if(err&&err.userMessage)return err.userMessage;
+    if(err&&err.name==="AbortError")return "La hoja tardó más de 12 segundos en responder. Reintenta en unos minutos.";
+    if(err instanceof TypeError)return "No pudimos leer la hoja desde la app. Suele ocurrir cuando Google bloquea la lectura desde otro sitio (CORS) o no hay conexión. Usa el enlace de publicación CSV de la hoja.";
+    return "No se pudieron cargar los datos: "+(err?.message||"error desconocido")+".";
+  }
+  function syncBanner(message){
+    let box=document.getElementById("sync-banner");
+    if(!message){box?.remove();return}
+    if(!box){
+      box=document.createElement("div");box.id="sync-banner";box.className="sync-banner";box.setAttribute("role","alert");
+      const text=document.createElement("p");text.className="sync-banner-text";
+      const retry=document.createElement("button");retry.type="button";retry.className="dash-mini";retry.textContent="Reintentar";
+      retry.addEventListener("click",()=>refresh(false));
+      box.append(text,retry);
+      document.querySelector("main")?.prepend(box);
+    }
+    box.querySelector(".sync-banner-text").textContent=message;
+  }
   async function refresh(silent=false){
     $("last-update").textContent="Actualizando datos…";
     showLoader();
@@ -1081,22 +1121,30 @@ section[aria-labelledby="discover-title"] > div.flex.flex-nowrap .most-voted-con
 
     try{
       const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
-      let response;try{response=await fetch(settings.url,{signal:controller.signal,cache:"no-store"})}finally{clearTimeout(timeout)}
-      if(!response.ok)throw Error("HTTP "+response.status);
+      let response;try{response=await fetch(sheetCsvUrl(settings.url),{signal:controller.signal,cache:"no-store"})}finally{clearTimeout(timeout)}
+      if(!response.ok)throw userError(sheetResponseError(response));
       const text=await response.text();
+      if(settings.format!=="json"&&/^\s*<(!doctype|html)/i.test(text))throw userError("Google devolvió una página web en lugar de datos. La hoja no está publicada o pide iniciar sesión.");
       const isJson=settings.format==="json"||(settings.format==="auto"&&/^\s*[\[{]/.test(text));
       const payload=isJson?JSON.parse(text):csv(text);
       const rows=Array.isArray(payload)?payload:(payload.channels??payload.canales);
-      if(!Array.isArray(rows))throw Error("Se esperaba un array de canales");
-      const next=rows.map((row,i)=>norm(Object.fromEntries(Object.entries(row).map(([key,value])=>[String(key).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"_"),value])),i)).filter(x=>x.titulo!=="Canal sin título");
-      if(!next.length)throw Error("La fuente no contiene registros válidos");
+      if(!Array.isArray(rows))throw userError("El formato de la hoja no es válido: se esperaban filas de canales.");
+      const parsed=rows.map((row,i)=>norm(Object.fromEntries(Object.entries(row).map(([key,value])=>[String(key).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g,"_"),value])),i));
+      const usable=parsed.filter(x=>x.titulo.trim()&&x.titulo!=="Canal sin título");
+      if(!usable.length)throw userError("Ninguna fila tiene un título válido. Revisa la columna «titulo».");
+      const explicitIds=usable.map(x=>x.id).filter(Boolean);
+      const duplicated=explicitIds.find((id,i)=>explicitIds.indexOf(id)!==i);
+      if(duplicated)throw userError(`El identificador «${duplicated}» aparece en más de una fila. Cada id debe ser único.`);
+      const taken=new Set(explicitIds);let autoCount=0;
+      const next=usable.map(x=>{if(x.id)return x;let id;do{id=`auto-${++autoCount}`}while(taken.has(id));taken.add(id);return {...x,id}});
+      if(!next.length)throw userError("La fuente no contiene registros válidos");
       const ids=new Set(next.map(x=>x.id));
-      if(ids.size!==next.length)throw Error("Hay identificadores de canal duplicados");
       if(current!==requestId)return;
       channels=next;singleChannelMissingNotified=false;persistedScores=new Map(next.map(channel=>[String(channel.id).trim(),Math.max(0,Number(channel.puntuacionBase)||0)]));persistedScoresByTitle=new Map(next.map(channel=>[normalizeText(channel.titulo),Math.max(0,Number(channel.puntuacionBase)||0)]));renderTop10();favorites=new Set([...favorites].filter(id=>ids.has(id)));budget=new Set([...budget].filter(id=>ids.has(id)));
       resetGlobalFilters();currentChannelPage=1;updateCategories();if(typeof renderOrganizer==='function'){renderOrganizer();applyOrganizer(organizerState())}renderAll();const singleChannelId=readSingleChannelId();if(singleChannelId)openSingleChannel(singleChannelId);
       status("Fuente conectada","● Fuente conectada");if(!silent)toast("Canales actualizados: "+next.length);
-    }catch(err){if(current===requestId){status("Error de sincronización","Error de fuente");$("last-update").textContent="↻";if(!silent)toast("No se pudieron cargar los datos. Puedes reintentarlo desde Configuración.",true)}}
+      syncBanner("");
+    }catch(err){if(current===requestId){status("Error de sincronización","Error de fuente");$("last-update").textContent="↻";syncBanner(explainSyncError(err));if(!silent)toast("No se pudieron cargar los datos. Revisa el aviso de arriba.",true)}}
     finally{hideLoader()}
   }
   const VIEW_WINDOW_MS=24*60*60*1000,viewsSeenKey="lista-golden-vistas-24h";
